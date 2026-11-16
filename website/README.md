@@ -151,7 +151,7 @@ From now on, every push to `main` that changes `site/` or `infra/` deploys autom
 
 ## Website forms
 
-The site has four forms: speaker, sponsor, volunteer and newsletter. There are two ways to have them emailed to you.
+The site has five forms: speaker, sponsor, volunteer, newsletter and resource download. There are two ways to have them emailed to you.
 
 ### Option 1: Web3Forms (free, no AWS account needed)
 
@@ -163,7 +163,7 @@ The key is meant to be public, so it's fine in the page. The free plan covers ab
 
 ### Option 2: the AWS forms API
 
-All four forms post to one endpoint, `/api/submit`, on the site's own domain. CloudFront passes those requests to API Gateway, so there's no CORS to set up.
+All five forms post to one endpoint, `/api/submit`, on the site's own domain. CloudFront passes those requests to API Gateway, so there's no CORS to set up.
 
 For each submission, the Lambda (`infra/lambda/forms/index.mjs`):
 

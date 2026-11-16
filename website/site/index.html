@@ -213,6 +213,11 @@ section.tint { background: var(--bg-2); border-block: 1px solid var(--line); }
 .materials span { font: 500 .74rem/1 var(--mono); padding: .45rem .6rem; border-radius: 6px; border: 1px dashed var(--line); color: var(--muted); }
 .materials a { font: 500 .74rem/1 var(--mono); padding: .45rem .6rem; border-radius: 6px; border: 1px solid var(--purple); color: var(--purple-soft); text-decoration: none; }
 .materials a:hover { background: var(--bg-2); }
+.materials button { font: 500 .74rem/1 var(--mono); padding: .45rem .6rem; border-radius: 6px; border: 1px solid var(--purple); background: transparent; color: var(--purple-soft); cursor: pointer; }
+.materials button::before { content: "↓ "; }
+.materials button:hover { background: var(--bg-2); }
+.materials button.soon { border-style: dashed; border-color: var(--line); color: var(--muted); }
+.materials button.soon::before { content: "+ "; }
 @media (max-width: 720px) {
   .event { grid-template-columns: 70px 1fr; }
   .event > .btn { grid-column: 1 / -1; }
@@ -799,10 +804,31 @@ body:has(dialog.lightbox[open]) { overflow: hidden; }
       </div>
 
       <h3 class="sub">By meetup</h3>
-      <div class="card lib-row">
-        <div><span class="k-label">Oct 23, 2026 · Amazon Quick</span><h3 style="margin-top:.4rem">Productivity agent session with Sangeeta</h3><div class="materials" style="margin-top:.75rem"><span>Recording</span><span>Slides</span><span>PDF handouts</span><span>One-pagers</span><span>Useful links</span></div></div>
-        <p class="preview-note">Available once the speaker shares them</p>
+      <div class="events" id="by-meetup">
+        <div class="card lib-row">
+          <div><span class="k-label">Oct 23, 2026</span><h3 style="margin-top:.4rem">Amazon Quick: building a productivity agent</h3><div class="materials" style="margin-top:.75rem"><button type="button" class="soon" data-download="Slides · Amazon Quick: building a productivity agent (Oct 23, 2026)">Slides</button><button type="button" class="soon" data-download="PDF handouts · Amazon Quick: building a productivity agent (Oct 23, 2026)">PDF handouts</button><button type="button" class="soon" data-download="Code · Amazon Quick: building a productivity agent (Oct 23, 2026)">Code</button><button type="button" class="soon" data-download="Recording · Amazon Quick: building a productivity agent (Oct 23, 2026)">Recording</button></div></div>
+          <p class="preview-note">Not shared yet: request it and we'll email you</p>
+        </div>
       </div>
+
+      <dialog class="modal" id="download-dialog" aria-labelledby="download-dialog-title">
+        <div class="form-card modal-card">
+          <div class="modal-head">
+            <div><span class="eyebrow">Free download</span><h3 id="download-dialog-title">Get this resource</h3></div>
+            <button type="button" class="modal-close" data-close aria-label="Close">×</button>
+          </div>
+          <form class="modal-form" data-form="download" novalidate>
+          <div class="form-grid">
+            <div class="field full"><label for="dl-resource">Resource</label><input id="dl-resource" name="resource" type="text" readonly></div>
+            <div class="field"><label for="dl-name">Name <span class="req">*</span></label><input id="dl-name" name="name" type="text" autocomplete="name" required></div>
+            <div class="field"><label for="dl-email">Email <span class="req">*</span></label><input id="dl-email" name="email" type="email" autocomplete="email" required></div>
+          </div>
+          <label class="consent"><input id="dl-updates" type="checkbox" name="updates" value="yes"> Also send me updates about upcoming meetups.</label>
+          <label class="consent"><input id="dl-consent" type="checkbox" required> I agree that organizers can see my name, email and what I downloaded.</label>
+          <div class="form-foot"><p class="preview-note">Form preview: not connected yet</p><button class="btn btn-primary" type="submit">Get it</button></div>
+          </form>
+        </div>
+      </dialog>
 
       <h3 class="sub" id="gallery">Event photos &amp; videos</h3>
       <div class="gallery-filter" role="group" aria-label="Show">
@@ -1054,14 +1080,22 @@ loopMarquees();
   const items = (title, list) => list && list.length ? `<div><h4>${title}</h4><ul>${list.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>` : '';
   const para = (title, text) => text ? `<div><h4>${title}</h4><p>${esc(text)}</p></div>` : '';
 
+  // Slides, handouts, code and recordings open the download form; it starts the download when there's a file.
+  const DOWNLOADS = [['slides', 'Slides'], ['handouts', 'PDF handouts'], ['code', 'Code'], ['recording', 'Recording']];
+  const resourceName = (label, e) => `${label} · ${e.title} (${e.d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })})`;
+  const downloadChips = e => DOWNLOADS.map(([k, label]) => {
+    const file = link((e.materials || {})[k]);
+    return `<button type="button"${file ? '' : ' class="soon"'} data-download="${esc(resourceName(label, e))}" data-file="${esc(file)}">${label}</button>`;
+  }).join('');
+
   function eventCard(e, past) {
     const tags = (e.tags || []).map(t => `<span class="badge">${esc(t)}</span>`).join('');
     const meta = [longDate(e.d), !past && e.time, e.venue, !past && e.speaker].filter(Boolean).map(m => `<span>${esc(m)}</span>`).join('');
     let action, details;
     if (past) {
       const m = e.materials || {};
-      const chips = [['recording', 'Recording'], ['slides', 'Slides'], ['photos', 'Photos'], ['code', 'Code'], ['feedback', 'Feedback']]
-        .map(([k, label]) => link(m[k]) ? `<a href="${esc(m[k])}"${ext(m[k])}>${label}</a>` : `<span>${label}</span>`).join('');
+      const chips = downloadChips(e) + '<a href="#gallery">Photos</a>'
+        + (link(m.feedback) ? `<a href="${esc(m.feedback)}"${ext(m.feedback)}>Feedback</a>` : '<span>Feedback</span>');
       action = '<a class="btn btn-ghost" href="#resources">Recap &amp; resources</a>';
       details = `<details><summary>After-event materials</summary><div class="detail-grid"><div><h4>Materials</h4><div class="materials">${chips}</div></div><div><h4>Status</h4><p>Materials without a link are shared once the speaker gives permission.</p></div></div></details>`;
     } else {
@@ -1097,6 +1131,12 @@ loopMarquees();
         ? upcoming.map(e => eventCard(e, false)).join('')
         : '<p class="empty">No meetups scheduled right now. Join us on Meetup to hear about the next one first.</p>';
       document.getElementById('past-list').innerHTML = past.map(e => eventCard(e, true)).join('');
+      const lib = all.filter(e => e.d < today).sort((a, b) => b.d - a.d);
+      if (lib.length) document.getElementById('by-meetup').innerHTML = lib.map(e => {
+        const shared = DOWNLOADS.some(([k]) => link((e.materials || {})[k]));
+        return `<div class="card lib-row"><div><span class="k-label">${esc(e.d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))}</span><h3 style="margin-top:.4rem">${esc(e.title)}</h3><div class="materials" style="margin-top:.75rem">${downloadChips(e)}</div></div>`
+          + `<p class="preview-note">${shared ? 'Free: enter your name and email to download' : 'Not shared yet: request it and we\'ll email you'}</p></div>`;
+      }).join('');
       document.getElementById('past-heading').hidden = !past.length;
       document.getElementById('past-heading').textContent = past.length > 1 ? 'Recent meetups' : 'Latest meetup';
       const next = document.getElementById('next-up');
@@ -1183,12 +1223,13 @@ const WEB3FORMS_KEY = '';
   const endpoint = document.querySelector('meta[name="forms-endpoint"]')?.content;
   const web3forms = !endpoint && WEB3FORMS_KEY.trim();
   const live = Boolean(endpoint || web3forms);
-  const subjects = { speaker: 'New speaker application', sponsor: 'New sponsor inquiry', volunteer: 'New volunteer', newsletter: 'New newsletter sign-up' };
+  const subjects = { speaker: 'New speaker application', sponsor: 'New sponsor inquiry', volunteer: 'New volunteer', newsletter: 'New newsletter sign-up', download: 'New resource download' };
   const thanks = {
     speaker: ['Application received', 'Thanks for offering to speak. An organizer will follow up about topics and dates.'],
     sponsor: ['Inquiry received', 'Thank you for supporting the community. An organizer will be in touch.'],
     volunteer: ['Thanks for volunteering', 'An organizer will reach out about next steps.'],
     newsletter: ['Thanks for signing up', 'You\'ll get our next monthly update by email.'],
+    download: ['Thanks!', ''],
   };
   // Checkboxes become lists, radios their chosen value, everything else its text.
   const collect = form => {
@@ -1243,7 +1284,13 @@ const WEB3FORMS_KEY = '';
       const box = document.createElement('div'); box.className = 'confirm'; box.setAttribute('role', 'status'); box.tabIndex = -1;
       box.innerHTML = '<b></b><p></p>' + (preview ? '<p class="preview-note">Preview only: this form isn\'t connected yet, so nothing was sent.</p>' : '');
       box.querySelector('b').textContent = t; box.querySelector('p').textContent = d;
-      form.replaceChildren(box); box.focus();
+      form.dispatchEvent(new CustomEvent('form-done', { detail: { box, preview } }));
+      if (form.dataset.form === 'download') {
+        // keep the fields so the same form works for the next download
+        [...form.children].forEach(c => { if (!c.hidden) { c.hidden = true; c.dataset.restore = ''; } });
+        form.append(box);
+      } else form.replaceChildren(box);
+      box.focus();
     };
     form.addEventListener('submit', async e => {
       e.preventDefault();
@@ -1268,6 +1315,41 @@ const WEB3FORMS_KEY = '';
       }
       err.hidden = false; btn.disabled = false; btn.textContent = label;
     });
+  });
+})();
+
+// Resource downloads: any button with data-download opens the form; data-file is the file to give afterwards.
+(() => {
+  const dialog = document.getElementById('download-dialog');
+  const form = dialog.querySelector('form');
+  const submit = form.querySelector('[type="submit"]');
+  const label = submit.textContent;
+  let file = '';
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-download]');
+    if (!btn || dialog.open) return;
+    file = btn.dataset.file || '';
+    form.querySelector('.confirm')?.remove();
+    form.querySelectorAll('[data-restore]').forEach(c => { c.hidden = false; delete c.dataset.restore; });
+    form.querySelector('.form-error').hidden = true;
+    form.reset();
+    submit.disabled = false; submit.textContent = label;
+    form.elements.resource.value = btn.dataset.download;
+    dialog.showModal();
+    form.elements.name.focus();
+  });
+  form.addEventListener('form-done', ({ detail: { box } }) => {
+    const p = box.querySelector('p');
+    if (file) {
+      p.textContent = 'Your download is ready.';
+      const a = document.createElement('a');
+      a.className = 'btn btn-primary'; a.href = file; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = `Open ${form.elements.resource.value.split(' · ')[0].toLowerCase()}`;
+      a.style.justifySelf = 'start';
+      p.after(a);
+    } else {
+      p.textContent = 'This isn\'t shared yet. We\'ll email it to you as soon as the speaker shares it.';
+    }
   });
 })();
 

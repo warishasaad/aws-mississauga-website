@@ -15,8 +15,8 @@ const ctx = (key: string): string | undefined => {
 };
 
 const account = process.env.CDK_DEFAULT_ACCOUNT;
-// All website data stays in Canada.
-const region = 'ca-central-1';
+// The region the group's AWS project is set up in (cdk.json "awsRegion"). Ohio by default.
+const region = ctx('awsRegion') ?? 'us-east-2';
 
 // Website forms. Leave formsEmail empty and the forms stay in preview mode.
 const formsEmail = ctx('formsEmail');

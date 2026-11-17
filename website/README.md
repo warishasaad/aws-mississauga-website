@@ -69,10 +69,10 @@ Edit `site/index.html` and push to `main`. GitHub Actions checks the change and 
 
 | Stack | Region | What it creates |
 |---|---|---|
-| `AwsMississaugaHosting` | ca-central-1 | Private S3 bucket (encrypted, versioned), CloudFront with HTTPS and security headers, automatic upload of `site/`, optional custom domain |
-| `AwsMississaugaForms` | ca-central-1 | Form API (`POST /api/submit`), a Lambda that checks each submission, saves it in DynamoDB and emails it to you through SES |
+| `AwsMississaugaHosting` | us-east-2 | Private S3 bucket (encrypted, versioned), CloudFront with HTTPS and security headers, automatic upload of `site/`, optional custom domain |
+| `AwsMississaugaForms` | us-east-2 | Form API (`POST /api/submit`), a Lambda that checks each submission, saves it in DynamoDB and emails it to you through SES |
 | `AwsMississaugaBudget` | us-east-1 | Monthly cost budget that emails you at 80% of the limit, and when the forecast goes over |
-| `AwsMississaugaGitHubDeploy` | ca-central-1 | GitHub OIDC trust and a deploy role, so GitHub Actions deploys without stored AWS keys |
+| `AwsMississaugaGitHubDeploy` | us-east-2 | GitHub OIDC trust and a deploy role, so GitHub Actions deploys without stored AWS keys |
 
 The forms, budget and GitHub stacks are only created once their settings are filled in (step 3).
 
@@ -123,7 +123,7 @@ Open `infra/cdk.json` and fill in the `context` values. Leave a value as `""` to
 Bootstrapping prepares the account for CDK. It's needed once per region. Replace `123456789012` with your account ID from step 1.
 
 ```bash
-npx cdk bootstrap aws://123456789012/ca-central-1 aws://123456789012/us-east-1
+npx cdk bootstrap aws://123456789012/us-east-2
 ```
 
 ```bash
@@ -178,7 +178,7 @@ API Gateway allows about 2 submissions a second (bursts of 10), so a bot can't f
 
 1. Put your address in `formsEmail` in `infra/cdk.json` and deploy.
 2. Click the verification link AWS emails you.
-3. New AWS accounts are in the **SES sandbox**: SES only sends to verified addresses. That's fine while emails only go to you. To send to unverified addresses later, such as newsletter confirmations, request production access in the SES console (ca-central-1).
+3. New AWS accounts are in the **SES sandbox**: SES only sends to verified addresses. That's fine while emails only go to you. To send to unverified addresses later, such as newsletter confirmations, request production access in the SES console (us-east-2).
 
 Until `formsEmail` is set, the forms only check the fields and say "Preview only". That's also what happens when you open `index.html` locally or as a Claude artifact.
 
@@ -208,6 +208,6 @@ Generates the CloudFormation templates without deploying.
 
 ## Notes
 
-- All website data stays in Canada (ca-central-1). The budget lives in us-east-1 because AWS billing settings are account-wide.
+- Everything runs in US East (Ohio), us-east-2, the region the group's AWS project is set up in. To use another region, change `awsRegion` in `infra/cdk.json`. The budget lives in us-east-1 because AWS billing settings are account-wide.
 - The S3 bucket is kept if the stack is deleted, so the site files are never lost by accident.
-- Form submissions are stored in Canada (ca-central-1). The table is kept if the stack is deleted.
+- Form submissions are stored in the same region (us-east-2). The table is kept if the stack is deleted.

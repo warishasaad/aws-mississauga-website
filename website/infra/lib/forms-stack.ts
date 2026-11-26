@@ -24,7 +24,7 @@ export interface FormsStackProps extends StackProps {
  * own domain (see HostingStack), so the browser never makes a cross-site request.
  */
 export class FormsStack extends Stack {
-  /** e.g. abc123.execute-api.us-east-2.amazonaws.com, for CloudFront to forward /api/* to. */
+  /** e.g. abc123.execute-api.ca-central-1.amazonaws.com, for CloudFront to forward /api/* to. */
   readonly apiDomain: string;
 
   constructor(scope: Construct, id: string, props: FormsStackProps) {

@@ -8,7 +8,7 @@
     ]
   },
   "context": {
-    "awsRegion": "us-east-2",
+    "awsRegion": "ca-central-1",
     "alertEmail": "",
     "formsEmail": "awsmississuagausergroup@gmail.com",
     "formsFromEmail": "",

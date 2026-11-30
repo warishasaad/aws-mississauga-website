@@ -3,6 +3,7 @@ import * as path from 'path';
 import { App, Tags } from 'aws-cdk-lib';
 import { FormsStack } from '../lib/forms-stack';
 import { HostingStack } from '../lib/hosting-stack';
+import { ContentStack } from '../lib/content-stack';
 import { BudgetStack } from '../lib/budget-stack';
 import { GitHubDeployStack } from '../lib/github-deploy-stack';
 
@@ -30,6 +31,12 @@ const forms = formsEmail
     })
   : undefined;
 
+// Tables and storage for website content and pictures (the admin portal is built separately).
+const content = new ContentStack(app, 'AwsMississaugaContent', {
+  env: { account, region },
+  description: 'AWS User Group Mississauga website: content table and picture storage',
+});
+
 const hostedZoneId = ctx('hostedZoneId');
 const hostedZoneName = ctx('hostedZoneName');
 
@@ -41,6 +48,7 @@ new HostingStack(app, 'AwsMississaugaHosting', {
   certificateArn: ctx('certificateArn'),
   hostedZone: hostedZoneId && hostedZoneName ? { id: hostedZoneId, name: hostedZoneName } : undefined,
   formsApiDomain: forms?.apiDomain,
+  mediaBucketName: content.mediaBucketName,
 });
 
 // AWS Budgets is a global service; the stack lives in us-east-1 alongside other account-wide billing settings.

@@ -409,7 +409,7 @@ body:has(dialog.lightbox[open]) { overflow: hidden; }
 <header class="site">
   <nav class="wrap nav" aria-label="Main">
     <a class="brand" href="#top">
-      <img src="assets/logo.png" alt="AWS User Group Mississauga logo">
+      <img src="/assets/logo.png" alt="AWS User Group Mississauga logo">
       <span><b>Mississauga</b><small>AWS User Group</small></span>
     </a>
     <ul class="links" id="links">
@@ -961,7 +961,7 @@ body:has(dialog.lightbox[open]) { overflow: hidden; }
   <div class="wrap">
     <div class="foot">
       <div>
-        <a class="brand" href="#top"><img src="assets/logo.png" alt=""><span><b>Mississauga</b><small>AWS User Group</small></span></a>
+        <a class="brand" href="#top"><img src="/assets/logo.png" alt=""><span><b>Mississauga</b><small>AWS User Group</small></span></a>
         <p>A community-run AWS User Group serving Mississauga and the Western GTA. Not affiliated with or endorsed by Amazon Web Services.</p>
       </div>
       <div>
@@ -1065,7 +1065,8 @@ loopMarquees();
   const MEETUP = 'https://www.meetup.com/find/?keywords=AWS%20User%20Group%20Mississauga';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const link = u => /^(https?:\/\/|#)/i.test(u || '') ? u : '';
-  const src = u => /^(https:\/\/|assets\/)/i.test(u || '') ? u : '';
+  // Site files (assets/, media/) load from the site root, so they work at any page address.
+  const src = u => /^https:\/\//i.test(u || '') ? u : /^(assets|media)\//i.test(u || '') ? `/${u}` : '';
   const ext = u => /^https?:/i.test(u) ? ' target="_blank" rel="noopener"' : '';
   const parseDate = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
   const longDate = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
@@ -1189,7 +1190,7 @@ loopMarquees();
     },
   };
 
-  fetch('content.json', { cache: 'no-cache' })
+  fetch('/content.json', { cache: 'no-cache' })
     .then(r => r.ok ? r.json() : Promise.reject(new Error(`content.json: HTTP ${r.status}`)))
     .then(c => Object.entries(sections).forEach(([key, draw]) => {
       try { draw(c); } catch (err) { console.error(`Could not show ${key} from content.json`, err); }
